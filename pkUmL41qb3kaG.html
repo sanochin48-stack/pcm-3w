@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PCMアプリ">
+<meta name="theme-color" content="#eef0f2">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>PCMアプリ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column, one sentence per screen. The sentence is the only thing set large. */
+:root{
+  --bg:#eef0f2;          /* cool paper, slight blue bias */
+  --surface:#f9fafb;
+  --ink:#1d2329;
+  --muted:#5d6670;
+  --line:#d3d8de;
+  --accent:#34506b;      /* slate ink-blue: used for selection and primary action only */
+  --accent-ink:#ffffff;
+  --accent-soft:#dfe6ee;
+  --font-sentence:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --font-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --step--1:.8125rem; --step-0:.9375rem; --step-1:1.0625rem; --step-2:1.375rem;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#161a1e; --surface:#1e2328; --ink:#e6e9ec; --muted:#9aa3ad; --line:#323940;
+  --accent:#9db6cf; --accent-ink:#12171c; --accent-soft:#26313c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#161a1e; --surface:#1e2328; --ink:#e6e9ec; --muted:#9aa3ad; --line:#323940;
+  --accent:#9db6cf; --accent-ink:#12171c; --accent-soft:#26313c; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--step-0);line-height:1.8;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-text-size-adjust:100%}
+.wrap{max-width:34rem;margin:0 auto;padding-block:20px 40px;display:flex;flex-direction:column;gap:20px;min-height:100%}
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--muted);font-size:var(--step--1)}
+header.top .pos{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{background:none;border:none;color:var(--muted);font:inherit;padding:4px 8px;border-radius:6px;cursor:pointer}
+nav.tabs button[aria-current="page"]{color:var(--ink);background:var(--accent-soft)}
+.who{display:flex;flex-direction:column;gap:2px}
+.who .nm{font-weight:500;font-size:var(--step-1)}
+.who .fl{font-size:var(--step--1);color:var(--accent);letter-spacing:.02em}
+.field{font:inherit;font-size:var(--step-1);padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.memo{display:flex;flex-direction:column;gap:6px}
+.memo label{font-size:var(--step--1);color:var(--muted)}
+.memo textarea{font:inherit;font-size:var(--step-0);line-height:1.7;min-height:5.5em;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);resize:vertical;width:100%;box-sizing:border-box}
+.memo textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.hist .memo-h{font-size:var(--step--1);color:var(--ink);margin-top:4px;white-space:pre-wrap}
+.field:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+main{display:flex;flex-direction:column;gap:20px;flex:1}
+.lead{color:var(--muted);font-size:var(--step-0);margin:0}
+.sentence{font-family:var(--font-sentence);font-weight:500;font-size:var(--step-2);line-height:1.75;margin:0;
+  padding:24px 22px;background:var(--surface);border:1px solid var(--line);border-radius:4px;text-wrap:pretty}
+.sentence.small{font-size:var(--step-1);padding:16px 18px}
+.q{display:flex;flex-direction:column;gap:10px;margin:0;border:none;padding:0}
+.q legend{font-weight:500;padding:0;margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;
+  padding:12px 16px;cursor:pointer;min-height:48px}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.note{font-size:var(--step--1);color:var(--muted);margin:0}
+.note.next{color:var(--ink);padding:10px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 4px 4px 0}
+.primary{font:inherit;font-weight:500;background:var(--accent);color:var(--accent-ink);border:none;border-radius:4px;padding:13px 18px;cursor:pointer;min-height:48px}
+.primary:disabled{opacity:.4;cursor:default}
+.ghost{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:11px 16px;cursor:pointer}
+.link{font:inherit;font-size:var(--step--1);background:none;border:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+p{margin:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.done{display:flex;flex-direction:column;gap:6px;font-size:var(--step--1);color:var(--muted)}
+.done strong{color:var(--ink);font-weight:500}
+h1{font-family:var(--font-sentence);font-weight:600;font-size:1.6rem;line-height:1.5;margin:0;text-wrap:balance}
+h2{font-size:var(--step-1);font-weight:500;margin:0}
+.notice{border-left:3px solid var(--line);padding:4px 0 4px 14px;color:var(--ink)}
+
+/* review & history */
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--surface)}
+.pairs .h{font-size:var(--step--1);color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line);letter-spacing:.04em}
+.pairs .c{padding:10px 12px;border-bottom:1px solid var(--line);min-width:0;font-size:var(--step--1);line-height:1.6}
+.pairs .c:nth-last-child(-n+2){border-bottom:none}
+.pairs > :nth-child(even){border-left:1px solid var(--line)}
+.pairs .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.pairs .a{color:var(--ink);font-weight:500}
+.hist{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+.hist .row{display:grid;grid-template-columns:4.2rem 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hist .row .d{color:var(--muted);font-size:var(--step--1);font-variant-numeric:tabular-nums}
+.hist .row .s{font-family:var(--font-sentence);font-size:var(--step-0);line-height:1.7}
+.hist .row .ans{font-size:var(--step--1);color:var(--muted);margin-top:4px}
+.hist .wk{font-size:var(--step--1);color:var(--muted);padding:16px 0 4px;letter-spacing:.04em}
+
+.app-id{font-size:var(--step--1);color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.04em;align-self:center}
+.ylink{display:flex;justify-content:center;padding-top:4px}
+.late-note{font-size:var(--step--1);color:var(--muted);margin:0}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.dev{border:1px dashed var(--line);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:var(--step--1)}
+.dev .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dev input[type=number]{width:4.5rem;font:inherit;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+.dev .ghost{padding:6px 10px}
+.plan{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 4px 4px 0;padding:12px 16px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.plan .h{font-size:var(--step--1);color:var(--muted);letter-spacing:.02em}
+.plan .t{font-size:var(--step-0);line-height:1.7}
+.push{border:1px dashed var(--line);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:var(--step--1);color:var(--muted)}
+.hist .plan-h{font-size:var(--step--1);color:var(--muted);margin-top:4px}
+.endlinks{display:flex;justify-content:center;padding-top:16px}
+@media (prefers-reduced-motion:no-preference){main{animation:in .25s ease-out}@keyframes in{from{opacity:.6}to{opacity:1}}}
+.sentence .ex,.s .ex{display:block;font-family:var(--font-body);font-size:var(--step-0);font-weight:400;color:var(--muted);margin-top:.9em;line-height:1.7}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="pos" id="pos"></span>
+    <nav class="tabs" aria-label="画面">
+      <button id="tab-today" aria-current="page">きょう</button>
+      <button id="tab-history">これまで</button>
+    </nav>
+  </header>
+  <div class="who" id="who" hidden>
+    <span class="nm" id="who-name"></span>
+    <span class="fl" id="who-floor"></span>
+  </div>
+  <main id="main"></main>
+  <footer>
+    <span></span>
+    <span class="app-id" id="app-id"></span>
+    
+  </footer>
+  
+</div>
+
+<script>
+/* ===== 配布時に差し替えるところ ===== */
+const CONFIG = {
+  gasUrl: "https://script.google.com/macros/s/AKfycbzYACtf7cdcvxYDMKEZE7DpEnYKAogCd3-a553UIbDsd_r_kBzSbKr7qECJ0cKWPiAh/exec",          // 記録の送り先（GAS）。空なら送らない
+  token: "1lEyDcWvgc-ZOnD9",             // GAS側と同じ合言葉
+  trainerLabel: "さのちん",
+  version: "2.1 (12/11)",
+  contentUrl: "c/pkUmL41qb3kaG.json",  // その人の文（週ごとに差し替わる）
+  vapidPublic: "BExeA01pqbs_A3SH9mizLzlzJNMiYMH7IvBKGCBN7y6t8kJTckryeyDtmU3fNqWjiVlyRw-DTuwBn7Yha_zZai0",// 通知の公開鍵。空なら通知ボタンを出さない
+  dev: false
+};
+const EMBED = {"id": "13", "base": "ハーモナイザー", "phase": "ハーモナイザー", "phaseFloor": 1, "rank": {"ハーモナイザー": 1, "パシスター": 2, "シンカー": 3, "イマジナー": 4, "プロモーター": 5, "レベル": 6}, "nightly": {"first": {"q": "今日、これはありましたか。", "options": ["あった（その場で気づいた）", "あった（あとから気づいた）", "思い当たらなかった"], "note": "どれを選んでも、良い悪いはありません。あとから気づくのが、ふつうです。"}}, "weeks": [{"id": "W1", "days": ["出来事を見て、まずそこにいる人の気持ちを感じていた。", "その場の雰囲気を、言葉より先に感じ取っていた。", "人の話を、その人がどう感じているかとして聞いていた。", "「〜と感じる」が、物事を受け取る手がかりになっていた。", "心地よいか、居心地が悪いかを、まず感じていた。", "誰かのうれしさや悲しさが、自分の中にも広がった。", "一週間をふり返って、「ほんとうにそうだ」と思えた一文があった。"]}, {"id": "W2", "who": "あなたの通貨は思いやりです", "rw": "このひと言を、自分にしっくりくる言い方にすると", "days": ["気にかけてもらうように話しかけられた。\n「元気にしてた？」", "気持ちを聞かれた。\n「今、どんな気持ち？」", "気づかいの言葉をかけられた。\n「無理してない？大丈夫？」", "感じたことを、そのまま聞いてもらえた。\n「そう感じたんだね」", "やわらかい雰囲気で話しかけられた。\n「お茶でも飲みながら、話そうか」", "うれしい気持ちを伝えられた。\n「話してくれて、ありがとう。うれしかった」", "一週間をふり返って、「こう話しかけられるとしっくりくる」と思えた一文があった。"]}], "plans": ["職場で良い友人を探したり、作ったりしましょう。", "オフィスに思い出の品となる個人的な物をいくつか置いておきましょう。", "できる限り心を込めて、人とアイコンタクトを保つようにしましょう。", "朝、出社する前に、ご自宅の良い雰囲気をたっぷりと味わう時間をとりましょう。", "同僚に彼らの家族について尋ね、心から語りましょう。", "お気に入りの音楽をかけましょう。", "新たに知り合った人や同僚に、週に一度くらい話しかけてみましょう。", "少なくとも週に一度は、仲の良い友人とランチやディナーを共にする約束をしましょう。", "一日に１５分程度、一人になって誰にも邪魔をされない ”特別な時間”を持ちましょう。", "しばらく疎遠になっている、あなたにとって特別な友人に電話をかけてみましょう。", "パートナーや子供に「愛しているよ」「大切に思っているよ」と頻繁に伝え、あなたがいつも彼らを大切に想っている事を知ってもらいましょう。", "愛する人の写真を手にして、彼らが呼び起こす感情や、彼らと私たちを結びつける愛情を見て感じ取る時間をとりましょう。", "先ずは自分自身を大切にすることが、他の人々の欲求を満たす最善の方法であることを知り、それを実践しましょう。", "温かく親しみやすい場所で、五感と健康に良い食事をすることができる、プロフェッショナルなランチをセッティングしましょう。"], "rev": 1796959076};           // 配った時点の文（届かないときの控え）
+/* ================================== */
+
+const TOTAL = 21, MORNING_FROM = 5, NIGHT_FROM = 19;
+const KEY = "pcm2-" + EMBED.id;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let mem = null;
+function load(){ try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){} return mem; }
+function save(){ mem = state; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+let state = load() || { start:null, name:null, records:{}, queue:[], stopped:null, devDay:null, devPhase:null, content:null, pushSent:null };
+
+/* ---- 文：届いた最新を使い、なければ配布時の控え ---- */
+function C(){ const c = state.content; return (c && c.id === EMBED.id && (c.rev||0) >= (EMBED.rev||0)) ? c : EMBED; }
+function refreshContent(){
+  if(!CONFIG.contentUrl || CONFIG.contentUrl.startsWith("__")) return;
+  fetch(CONFIG.contentUrl + "?t=" + Date.now(), { cache:"no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { if(j && j.id === EMBED.id){ const before = JSON.stringify(state.content); state.content = j; save(); if(before !== JSON.stringify(j)) render(); } })
+    .catch(()=>{});
+}
+
+/* ---- 日付：区切りは朝5時。登録の翌朝が1日目 ---- */
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function daysBetween(a,b){ const pa=a.split("-").map(Number), pb=b.split("-").map(Number);
+  return Math.round((Date.UTC(pb[0],pb[1]-1,pb[2])-Date.UTC(pa[0],pa[1]-1,pa[2]))/86400000); }
+function logicalNow(){ return new Date(Date.now() - MORNING_FROM*3600000); }
+function tomorrowStart(){ const t = logicalNow(); t.setDate(t.getDate()+1); return ymd(t); }
+function realDay(){ return state.start ? daysBetween(state.start, ymd(logicalNow()))+1 : 1; }
+function today(){ return (CONFIG.dev && state.devDay != null) ? state.devDay : realDay(); }
+function phase(){
+  if(CONFIG.dev && state.devPhase) return state.devPhase;
+  const h = new Date().getHours();
+  return (h >= NIGHT_FROM || h < MORNING_FROM) ? "night" : "morning";
+}
+function info(d){
+  const w = Math.ceil(d/7), idx = (d-1)%7, week = (C().weeks||[])[w-1];
+  const sentence = week && week.days ? week.days[idx] : null;
+  const plans = C().plans || [];
+  const plan = (d >= 8 && plans.length) ? plans[(d-8) % plans.length] : null;
+  return { d, w, idx, id:"W"+w, sentence, plan, ready: !!sentence };
+}
+function rec(d){ return state.records[d] || (state.records[d] = {}); }
+
+/* ---- 送信（失敗しても端末には残る。次に開いたときに送り直す） ---- */
+function send(kind, d, payload){
+  if(!CONFIG.gasUrl || CONFIG.gasUrl.startsWith("__")) return;
+  const i = d ? info(d) : null;
+  state.queue.push({ token:CONFIG.token, id:EMBED.id, name:state.name||"", kind, day:d||null, week:i?i.id:null,
+    sentence:i?(i.sentence||""):"", at:new Date().toISOString(), ...payload });
+  save(); flush();
+}
+let flushing = false;
+function flush(){
+  if(flushing || !CONFIG.gasUrl || CONFIG.gasUrl.startsWith("__") || !state.queue.length) return;
+  flushing = true;
+  const items = state.queue.slice();
+  fetch(CONFIG.gasUrl, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(items) })
+    .then(()=>{ state.queue = state.queue.slice(items.length); save(); })
+    .catch(()=>{}).finally(()=>{ flushing = false; });
+}
+
+/* ---- 開き方の判定 ---- */
+const UA = navigator.userAgent;
+const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\//i.test(UA);
+const IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const STANDALONE = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+let allowBrowser = false;
+
+/* 文：1行目が本文、2行目以降は例のひと言 */
+function sent(t){ const [a, ...r] = String(t).split("\n"); return esc(a) + (r.length ? `<span class="ex">${esc(r.join("\n"))}</span>` : ""); }
+
+/* ---- 画面 ---- */
+let view = "today", draft = {};
+function setPos(){
+  const d = today();
+  $("pos").textContent = (!state.start || state.stopped) ? "" : d < 1 ? "明日の朝から" : d > TOTAL ? "3週間が終わりました" : `${Math.ceil(d/7)}週目 ・ ${d}日目`;
+}
+function setWho(show){
+  $("who").hidden = !(show && state.name);
+  if(!state.name) return;
+  $("who-name").textContent = state.name;
+  const d = today(), wk = (d>=1 && d<=TOTAL) ? (C().weeks||[])[Math.ceil(d/7)-1] : null;
+  $("who-floor").textContent = (wk && wk.who) || `あなたのベースは${C().base}です`;
+}
+function render(){
+  setPos();
+  $("tab-today").setAttribute("aria-current", view!=="history" ? "page" : "false");
+  $("tab-history").setAttribute("aria-current", view==="history" ? "page" : "false");
+  const m = $("main"); setWho(false);
+  if(!state.start){
+    if(IN_APP && !allowBrowser) return m.innerHTML = inAppHTML(), bindInApp();
+    if(IOS && !STANDALONE && !allowBrowser) return m.innerHTML = homeHTML(), bindHome();
+    return view==="name" ? (m.innerHTML = nameHTML(), bindName()) : (m.innerHTML = introHTML(), bindIntro());
+  }
+  if(view==="history") return m.innerHTML = historyHTML(), bindHistory();
+  if(view==="stop") return m.innerHTML = stopHTML(), bindStop();
+  if(state.stopped) return m.innerHTML = stoppedHTML(), bindStopped();
+  const d = today();
+  if(d < 1) return m.innerHTML = waitHTML() + pushHTML(), bindPush();
+  if(view==="yesterday" && canYesterday(d)){
+    setWho(true);
+    const yi = info(d-1);
+    m.innerHTML = nightHTML(yi, rec(d-1), true) + `<div class="ylink"><button class="link" id="btn-yback">記録せずに戻る</button></div>`;
+    $("btn-yback").onclick = () => { view="today"; render(); };
+    return bindNight(yi, true);
+  }
+  if(d > TOTAL) return m.innerHTML = endHTML(), bindEnd();
+  setWho(true);
+  const i = info(d), r = rec(d);
+  if(!i.ready) return m.innerHTML = preparingHTML(i) + pushHTML() + yLink(d), bindPush(), bindYLink();
+  if(phase()==="morning"){
+    if(!r.morning) return m.innerHTML = morningHTML(i) + pushHTML() + yLink(d), bindMorning(i), bindPush(), bindYLink();
+    return m.innerHTML = laterHTML(i, r) + pushHTML() + yLink(d), bindPush(), bindYLink();
+  }
+  if(!r.night || view==="edit") return m.innerHTML = nightHTML(i, r) + pushHTML() + yLink(d), bindNight(i), bindPush(), bindYLink();
+  m.innerHTML = doneHTML(i, r) + pushHTML() + yLink(d); bindDone(); bindPush(); bindYLink();
+}
+
+function planHTML(i){
+  if(!i.plan) return "";
+  return `<div class="plan"><span class="h">今日の行動プラン（あなたのフェーズ：${esc(C().phase)}）</span><span class="t">${esc(i.plan)}</span></div>`;
+}
+function rewriteHTML(id, value){
+  const wk = (C().weeks||[])[Math.ceil(today()/7)-1];
+  return `<div class="memo"><label for="${id}">${esc((wk && wk.rw) || "この文を、自分の感覚に合う言葉や言い回しにすると")}</label>
+    <textarea id="${id}" maxlength="400" placeholder="書かなくても大丈夫です">${esc(value||"")}</textarea></div>`;
+}
+const val = id => { const t = $(id); return t ? t.value.trim() : ""; };
+
+function introHTML(){
+  return `<div class="stack">
+    <h1>これから3週間、<br>朝と夜に一文ずつ。</h1>
+    <p>朝に、あなたのベースについての一文を読みます。夜に同じ文をもう一度見て、今日それがあったかを選びます。</p>
+    <p>文の言葉や言い回しが自分の感覚と違うときは、自分の言葉に直して書いてください。書いてもらった言葉をもとに、次の週の文を作り直します。</p>
+    <p>2週目からは、毎日一つ、あなたのフェーズの行動プランも出ます。</p>
+    <p>夜の選択肢は、どれを選んでも良い悪いはありません。あとから気づくのが、ふつうです。</p>
+    ${CONFIG.gasUrl && !CONFIG.gasUrl.startsWith("__") ? `<p class="notice">お名前と、いつ書いたかと、選んだ答えと書いた言葉が、${esc(CONFIG.trainerLabel)}にだけ見えます。</p>`
+      : `<p class="notice">記録はこの端末の中にだけ残ります。</p>`}
+  </div>
+  <button class="primary" id="btn-start">はじめる</button>`;
+}
+function bindIntro(){ $("btn-start").onclick = () => { view="name"; render(); }; }
+function nameHTML(){
+  return `<div class="stack"><h2>お名前を登録してください。</h2>
+    <p class="note">画面の上に出ます。記録と一緒に${esc(CONFIG.trainerLabel)}にも届きます。</p></div>
+    <input class="field" id="name" type="text" autocomplete="name" placeholder="お名前" value="${esc(state.name||"")}">
+    <button class="primary" id="btn-name" disabled>登録する</button>
+    <button class="link" id="btn-name-back">戻る</button>`;
+}
+function bindName(){
+  const f = $("name"), b = $("btn-name");
+  const ok = () => b.disabled = !f.value.trim();
+  f.oninput = ok; ok();
+  f.onkeydown = e => { if(e.key==="Enter" && !b.disabled) b.click(); };
+  b.onclick = () => {
+    state.name = f.value.trim(); state.start = tomorrowStart(); state.records = {}; state.devDay = null;
+    save(); send("register", null, { start: state.start }); view="today"; render();
+  };
+  $("btn-name-back").onclick = () => { view="today"; render(); };
+}
+function waitHTML(){
+  return `<div class="stack"><h1>明日の朝から<br>はじまります。</h1>
+    <p>朝7時ごろと夜8時ごろに、お知らせが届きます（通知を受け取る場合）。</p>
+    <p>朝にアプリを開くと、その日の一文が出ます。夜にもう一度開いて、同じ文を見て選びます。</p>
+    <p class="note">いつも同じ方法で開いてください（ホーム画面のアイコン）。開く場所が変わると、記録が見えなくなります。</p></div>`;
+}
+function inAppHTML(){
+  return `<div class="stack"><h1>Safariで<br>開き直してください。</h1>
+    <p class="note">Androidの方はChromeで開いてください。</p>
+    <p>いまはメッセンジャーなどの中で開いています。ここで登録すると、記録が消えやすく、お知らせも届きません。</p>
+    <p>下のボタンでアドレスをコピーして、Safari（AndroidはChrome）のアドレス欄に貼り付けて開いてください。</p></div>
+    <button class="primary" id="btn-copy">アドレスをコピーする</button>
+    <p class="note" id="copied" hidden>コピーしました。</p>
+    <p class="note" style="word-break:break-all" id="url-text">${esc(location.href)}</p>
+    <button class="link" id="btn-browser">このまま使う（おすすめしません）</button>`;
+}
+function bindInApp(){
+  $("btn-copy").onclick = () => {
+    const done = () => { $("copied").hidden = false; };
+    try{ navigator.clipboard.writeText(location.href).then(done, selectUrl); }catch(e){ selectUrl(); }
+  };
+  $("btn-browser").onclick = () => { allowBrowser = true; render(); };
+}
+function selectUrl(){ const r = document.createRange(); r.selectNodeContents($("url-text")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+function homeHTML(){
+  return `<div class="stack"><h1>ホーム画面に<br>追加してください。</h1>
+    <p>iPhoneでは、ホーム画面のアイコンから開いたときだけ、記録が残りやすく、お知らせも届きます。</p>
+    <p>1. 画面下の共有ボタン（四角に上向きの矢印）を押す<br>
+       2. 「ホーム画面に追加」を押し、右上の「追加」を押す<br>
+       3. ホーム画面にできた「PCMアプリ」のアイコンから開いて、登録する</p>
+    <p class="note">共有ボタンが見当たらないときは、画面下の「…」から「共有」を押してください。</p></div>
+    <button class="link" id="btn-browser">このまま使う（お知らせは届きません）</button>`;
+}
+function bindHome(){ $("btn-browser").onclick = () => { allowBrowser = true; render(); }; }
+
+function preparingHTML(i){
+  return `<div class="stack"><p class="lead">${i.w}週目の文を、いま準備しています。</p>
+    <p>先週書いてもらった言葉をもとに、文を作り直しています。準備ができたら、ここに出ます。少し時間をおいて開き直してください。</p></div>`;
+}
+function morningHTML(i){
+  const lead = i.idx===6 ? "今日は、この一週間をふり返る日です。" : "今日、これがあるかどうか見てみましょう。";
+  return `<p class="lead">${lead}</p>
+    <p class="sentence">${sent(i.sentence)}</p>
+    ${planHTML(i)}
+    ${rewriteHTML("rw-m","")}
+    <button class="primary" id="btn-ack">見ました</button>`;
+}
+function bindMorning(i){
+  $("btn-ack").onclick = () => {
+    const rw = val("rw-m"); const r = rec(i.d);
+    r.morning = { at:new Date().toISOString(), rewrite:rw }; save();
+    send("morning", i.d, { memo:rw }); render();
+  };
+}
+function laterHTML(i, r){
+  return `<p class="lead">夜7時になったら、この文をもう一度見ます。</p>
+    <p class="sentence small">${sent(i.sentence)}</p>
+    ${planHTML(i)}
+    ${r.morning && r.morning.rewrite ? `<div class="done"><span>朝に書いた言葉</span><strong>${esc(r.morning.rewrite)}</strong></div>` : ""}
+    <p class="note">それまでは、閉じておいて大丈夫です。</p>`;
+}
+function nightHTML(i, r, late){
+  const fq = C().nightly.first, opts = fq.options;
+  draft = { first: r.night ? r.night.first : null };
+  const q = late ? fq.q.replace("今日、","昨日、") : fq.q;
+  const prev = (r.night && r.night.rewrite) || (r.morning && r.morning.rewrite) || "";
+  return `${late ? `<p class="late-note">昨日（${i.d}日目）の夜の分です。</p>` : ""}
+    <p class="sentence small">${sent(i.sentence)}</p>
+    ${planHTML(i)}
+    <fieldset class="q"><legend>${esc(q)}</legend>
+      <div class="opts">${opts.map(o => `<button class="opt" data-v="${esc(o)}" aria-pressed="${draft.first===o}">${esc(o)}</button>`).join("")}</div>
+      ${fq.note ? `<p class="note">${esc(fq.note)}</p>` : ""}</fieldset>
+    ${rewriteHTML("rw-n", prev)}
+    <button class="primary" id="btn-save" disabled>記録する</button>`;
+}
+function bindNight(i, late){
+  const ready = () => $("btn-save").disabled = !draft.first;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    draft.first = b.dataset.v;
+    document.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x===b)); ready();
+  });
+  ready();
+  $("btn-save").onclick = () => {
+    const r = rec(i.d), rw = val("rw-n");
+    r.night = { first:draft.first, rewrite:rw, late:!!late, at:new Date().toISOString() };
+    save(); send(late ? "night_late" : "night", i.d, { timing:draft.first, memo:rw }); view="today"; render();
+  };
+}
+function doneHTML(i, r){
+  return `<p class="lead">記録しました。</p>
+    <p class="sentence small">${sent(i.sentence)}</p>
+    <div class="done"><span><strong>${esc(r.night.first)}</strong></span>
+      ${r.night.rewrite ? `<span>書いた言葉</span><strong>${esc(r.night.rewrite)}</strong>` : ""}</div>
+    ${planHTML(i)}
+    <p class="note">${i.d === TOTAL ? "これで3週間が終わりです。" : "また明日の朝に。"}</p>
+    <button class="link" id="btn-edit">選び直す・書き直す</button>`;
+}
+function bindDone(){ $("btn-edit").onclick = () => { view="edit"; render(); }; }
+
+function canYesterday(d){ if(d < 2 || d > TOTAL+1) return false; const p = state.records[d-1]; return !(p && p.night) && info(d-1).ready; }
+function yLink(d){ return (view==="today" && canYesterday(d)) ? `<div class="ylink"><button class="link" id="btn-yesterday">昨日の夜の記録をつける</button></div>` : ""; }
+function bindYLink(){ const b = $("btn-yesterday"); if(b) b.onclick = () => { view="yesterday"; render(); scrollTo(0,0); }; }
+
+function endHTML(){
+  const y = canYesterday(TOTAL+1);
+  return `<div class="stack"><h1>3週間が<br>終わりました。</h1>
+    <p>ありがとうございました。これまでの文と、書いた言葉は「これまで」から見られます。</p></div>
+    ${y ? `<div class="ylink"><button class="link" id="btn-yesterday">昨日（${TOTAL}日目）の夜の記録をつける</button></div>` : ""}`;
+}
+function bindEnd(){ const b = $("btn-yesterday"); if(b) b.onclick = () => { view="yesterday"; render(); }; }
+
+function historyHTML(){
+  const last = Math.min(today(), TOTAL);
+  if(!state.start || last < 1) return `<h2>これまで</h2><p class="note">記録はまだありません。</p>`;
+  let out = "", wk = 0;
+  for(let d=1; d<=last; d++){
+    const i = info(d), r = state.records[d] || {};
+    if(i.w !== wk){ wk = i.w; out += `<div class="wk">${wk}週目</div>`; }
+    const parts = [];
+    if(r.morning && r.morning.rewrite) parts.push(`<div class="memo-h">朝：${esc(r.morning.rewrite)}</div>`);
+    if(r.night && r.night.rewrite) parts.push(`<div class="memo-h">夜：${esc(r.night.rewrite)}</div>`);
+    out += `<div class="row"><div class="d">${d}日目</div><div>
+      <div class="s">${i.sentence ? sent(i.sentence) : "（準備中だった日）"}</div>
+      <div class="ans">${r.night ? esc(r.night.first) : "記録なし"}</div>${parts.join("")}
+      ${i.plan ? `<div class="plan-h">行動プラン：${esc(i.plan)}</div>` : ""}</div></div>`;
+  }
+  return `<h2>これまで</h2><p class="note">自分だけが見られます。</p><div class="hist">${out}</div>
+    ${!state.stopped && today() <= TOTAL ? `<div class="endlinks"><button class="link" id="btn-stop">やめる</button></div>` : ""}`;
+}
+function bindHistory(){ const b = $("btn-stop"); if(b) b.onclick = () => { view="stop"; render(); }; }
+
+const STOP_REASONS = ["時間がとれなかった","文がピンとこなかった","続けることが負担になった","ほかの理由"];
+function stopHTML(){
+  return `<div class="stack"><h2>やめる前に、ひとつだけ。</h2>
+    <p class="note">続かなくなるのも、大事な手がかりです。近いものを選んでください。</p></div>
+    <fieldset class="q"><legend>いちばん近いのは</legend><div class="opts">${STOP_REASONS.map(o=>`<button class="opt" data-v="${o}">${o}</button>`).join("")}</div></fieldset>
+    <button class="link" id="btn-back">やめずに戻る</button>`;
+}
+function bindStop(){
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    state.stopped = { reason:b.dataset.v, day:today(), at:new Date().toISOString() }; save();
+    send("stop", today(), { reason:b.dataset.v }); view="today"; render();
+  });
+  $("btn-back").onclick = () => { view="history"; render(); };
+}
+function stoppedHTML(){
+  return `<div class="stack"><h1>ここで終わります。</h1><p>ありがとうございました。これまでの記録は「これまで」から見られます。</p></div>
+    <button class="link" id="btn-resume">やめるのを取り消す</button>`;
+}
+function bindStopped(){ $("btn-resume").onclick = () => { state.stopped = null; save(); send("resume", today(), {}); render(); }; }
+
+/* ---- お知らせ（Web Push） ---- */
+const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window
+  && CONFIG.vapidPublic && !CONFIG.vapidPublic.startsWith("__");
+let swReg = null;
+function pushHTML(){
+  if(!state.start || today() > TOTAL) return "";
+  if(!PUSH_OK){
+    if(IOS && !STANDALONE) return `<div class="push">お知らせは、ホーム画面のアイコンから開いたときだけ受け取れます。</div>`;
+    return "";
+  }
+  if(Notification.permission === "granted" && state.pushSent) return "";
+  if(Notification.permission === "denied") return `<div class="push">お知らせは止められています。受け取るには、スマホの設定でこのアプリの通知を許可してください。</div>`;
+  return `<div class="push"><span>朝7時ごろと夜8時ごろに、お知らせを受け取れます。</span>
+    <button class="ghost" id="btn-push">お知らせを受け取る</button><span id="push-msg"></span></div>`;
+}
+function b64ToU8(s){ const p = "=".repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); }
+function bindPush(){
+  const b = $("btn-push"); if(!b) return;
+  b.onclick = async () => {
+    try{
+      const perm = await Notification.requestPermission();
+      if(perm !== "granted"){ $("push-msg").textContent = "許可されませんでした。"; return; }
+      const reg = swReg || await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToU8(CONFIG.vapidPublic) });
+      sendSub(sub, true);
+      render();
+    }catch(e){ $("push-msg").textContent = "うまく登録できませんでした。もう一度押してください。"; }
+  };
+}
+function sendSub(sub, force){
+  const key = JSON.stringify(sub) + "|" + state.start;
+  if(!force && state.pushSent === key) return;
+  state.pushSent = key; save();
+  send("subscribe", null, { sub: JSON.stringify(sub), start: state.start, page: location.origin + location.pathname });
+}
+async function initPush(){
+  if(!("serviceWorker" in navigator)) return;
+  try{
+    swReg = await navigator.serviceWorker.register("sw.js");
+    if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{});
+    if(PUSH_OK && Notification.permission === "granted" && state.start){
+      const sub = await swReg.pushManager.getSubscription();
+      if(sub) sendSub(sub, false);
+    }
+  }catch(e){}
+}
+
+/* ---- 共通 ---- */
+$("tab-today").onclick = () => { view="today"; render(); };
+$("tab-history").onclick = () => { view="history"; render(); };
+$("app-id").textContent = "ID " + EMBED.id + "　v" + CONFIG.version;
+
+if(CONFIG.dev){
+  const sync = () => { $("dev-day").value = today(); };
+  $("btn-dev").onclick = () => { $("dev").hidden = !$("dev").hidden; sync(); };
+  $("dev-apply").onclick = () => {
+    if(!state.start){ state.start = ymd(new Date()); state.name = state.name || "（試作）"; }
+    const n = parseInt($("dev-day").value,10); state.devDay = Math.max(0, Math.min(TOTAL+1, isNaN(n)?1:n)); view="today"; save(); render(); sync(); };
+  $("dev-real").onclick = () => { state.devDay = null; save(); render(); sync(); };
+  $("dev-ph-auto").onclick = () => { state.devPhase = null; save(); view="today"; render(); };
+  $("dev-ph-m").onclick = () => { state.devPhase = "morning"; save(); view="today"; render(); };
+  $("dev-ph-n").onclick = () => { state.devPhase = "night"; save(); view="today"; render(); };
+  $("dev-clear-day").onclick = () => { delete state.records[today()]; save(); view="today"; render(); };
+  $("dev-reset").onclick = () => { state = { start:null, name:null, records:{}, queue:[], stopped:null, devDay:null, devPhase:null, content:state.content, pushSent:null }; save(); view="today"; render(); sync(); };
+}
+
+let shown = "";
+function key(){ return today() + "-" + phase(); }
+function tick(){ if(key() !== shown && view !== "edit" && view !== "yesterday" && !document.activeElement?.matches?.("textarea,input")){ shown = key(); render(); } }
+setInterval(tick, 60000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ tick(); refreshContent(); flush(); if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{}); } });
+
+flush();
+shown = key();
+render();
+refreshContent();
+initPush();
+</script>
