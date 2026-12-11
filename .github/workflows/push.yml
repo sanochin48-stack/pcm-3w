@@ -1,0 +1,32 @@
+name: PCMアプリ お知らせ
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 毎日 7:00（日本時間）
+    - cron: "0 11 * * *"   # 毎日 20:00（日本時間）
+  workflow_dispatch:
+    inputs:
+      only_id:
+        description: "このIDにだけ送る（空なら期間中の全員）"
+        required: false
+        default: ""
+      slot:
+        description: "morning / night / auto"
+        required: false
+        default: "auto"
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install --no-save web-push@3.6.7
+      - run: node push/send.mjs
+        env:
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          GAS_URL: ${{ secrets.GAS_URL }}
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+          ONLY_ID: ${{ github.event.inputs.only_id }}
+          SLOT: ${{ github.event.inputs.slot }}
